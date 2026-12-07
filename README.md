@@ -33,7 +33,7 @@ python -m pip install pandas numpy matplotlib scikit-learn notebook
 jupyter notebook sklearn_battery.ipynb
 ```
 
-A célula que exporta o CSV usa um caminho local do Windows. Para rodar do começo ao fim, troque o caminho por `nasa_battery_arrumado.csv` ou pule essa célula se quiser só reproduzir a análise.
+Se rodar a célula de exportação, ela atualiza o arquivo `nasa_battery_arrumado.csv` na pasta do notebook. Se quiser só reproduzir a análise, pode pular essa célula.
 
 Ainda quero aprofundar a comparação entre baterias, testar XGBoost e explorar a visualização interativa. O repositório já traz o CSV tratado, mas não inclui um dashboard publicado.
 
