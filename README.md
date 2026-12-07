@@ -20,6 +20,8 @@ Queria entender como a capacidade das baterias cai ao longo dos ciclos e testar 
 
 A árvore e o Random Forest ficaram bem próximos. A árvore teve o menor RMSE no teste, mas na validação cruzada do treino a ordem se inverteu: 0,3262 Ah para a árvore e 0,3234 Ah para o Random Forest. Por isso, não dá para cravar um vencedor só com esses testes.
 
+**Reexecução:** testei as 40 células com a base publicada, em Python 3.12 e scikit-learn 1.8. Os três resultados da tabela de teste se repetiram. Na validação cruzada dessa execução, o RMSE médio foi de 0,3188 Ah para a árvore e 0,3155 Ah para o Random Forest; o notebook ainda mostra os valores da saída original.
+
 ## Para abrir ou rodar
 
 - [Notebook](sklearn_battery.ipynb): tratamento, gráfico de degradação e modelos.
