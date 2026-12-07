@@ -1,193 +1,42 @@
-# NASA Battery Dataset — Análise de Degradação de Baterias
+# NASA Battery: degradação de baterias de íon-lítio
 
-Projeto de análise de dados e Machine Learning utilizando o NASA Battery Dataset para estudar a degradação da capacidade de baterias de íon-lítio ao longo dos ciclos de uso.
+Queria entender como a capacidade das baterias cai ao longo dos ciclos e testar se um modelo conseguiria prevê-la para uma bateria que nunca viu. Usei dados públicos da NASA e trabalhei com duas variáveis: número do ciclo de descarga e temperatura ambiente.
 
-O projeto está sendo desenvolvido em etapas, passando pelo tratamento dos dados, análise exploratória, engenharia de atributos, modelagem preditiva, validação dos modelos e, posteriormente, criação de uma aplicação interativa em Dash.
+[Veja o notebook com os gráficos e resultados](sklearn_battery.ipynb)
 
----
+## O que fiz
 
-## Sobre o projeto
+- Converti a coluna `start_time` para data e hora. Parte dos registros vinha em notação científica, então tratei os componentes da data antes de converter.
+- Separei as descargas, numerei os ciclos de cada bateria e plotei a curva de capacidade da B0005 como exemplo.
+- Usei `GroupShuffleSplit` para separar 27 baterias no treino e 7 no teste. Depois usei `GroupKFold` no conjunto de treino para avaliar os modelos de árvore sem misturar ciclos da mesma bateria entre as dobras.
 
-O dataset registra ciclos de carga e descarga de baterias de íon-lítio submetidas a diferentes condições de operação.
+## O que encontrei
 
-O objetivo principal é analisar como a capacidade das baterias se comporta ao longo dos ciclos e avaliar modelos de Machine Learning capazes de prever essa capacidade.
+| Modelo | RMSE no teste (Ah) | MAE no teste (Ah) | R² no teste |
+| --- | ---: | ---: | ---: |
+| Regressão linear | 0,5390 | 0,4301 | 0,2977 |
+| Árvore de decisão | 0,4431 | 0,3209 | 0,5253 |
+| Random Forest | 0,4460 | 0,3264 | 0,5191 |
 
-Além da análise da degradação, o projeto busca comparar diferentes abordagens de regressão e entender quais modelos apresentam melhor desempenho para esse problema.
+A árvore e o Random Forest ficaram bem próximos. A árvore teve o menor RMSE no teste, mas na validação cruzada do treino a ordem se inverteu: 0,3262 Ah para a árvore e 0,3234 Ah para o Random Forest. Por isso, não dá para cravar um vencedor só com esses testes.
 
----
+## Para abrir ou rodar
 
-## Estrutura do repositório
+- [Notebook](sklearn_battery.ipynb): tratamento, gráfico de degradação e modelos.
+- [Metadados da NASA](battery_dataset/metadata.csv): base lida pelo notebook.
+- [CSV tratado](nasa_battery_arrumado.csv): exportação para explorar no Power BI.
 
-- `battery_dataset/` — dados utilizados no projeto
-- `sklearn_battery.ipynb` — tratamento, análise e modelagem
-- `README.md` — documentação do projeto
+Com Python instalado, abra o notebook na pasta do projeto:
 
----
+```bash
+python -m pip install pandas numpy matplotlib scikit-learn notebook
+jupyter notebook sklearn_battery.ipynb
+```
 
-## Etapas do projeto
+A célula que exporta o CSV usa um caminho local do Windows. Para rodar do começo ao fim, troque o caminho por `nasa_battery_arrumado.csv` ou pule essa célula se quiser só reproduzir a análise.
 
-### 1. Tratamento dos dados
+Ainda quero aprofundar a comparação entre baterias, testar XGBoost e explorar a visualização interativa. O repositório já traz o CSV tratado, mas não inclui um dashboard publicado.
 
-- [x] Carregamento dos dados
-- [x] Organização dos arquivos do dataset
-- [x] Tratamento dos registros de descarga
-- [x] Conversão dos tipos de dados
-- [x] Tratamento de valores ausentes
-- [x] Organização das informações por bateria e ciclo
+**Fonte:** [NASA Prognostics Center of Excellence](https://www.nasa.gov/intelligent-systems-division/discovery-and-systems-health/pcoe/pcoe-data-set-repository/).
 
-### 2. Engenharia de atributos
-
-- [x] Criação da variável `ciclo`
-- [x] Identificação da bateria
-- [x] Preparação das variáveis utilizadas nos modelos
-- [x] Definição da capacidade como variável alvo
-
-### 3. Análise exploratória
-
-- [x] Análise da capacidade das baterias ao longo dos ciclos
-- [x] Visualização das curvas de degradação
-- [x] Análise da relação entre ciclo e capacidade
-- [x] Análise da temperatura ambiente
-- [ ] Aprofundamento da análise das características das baterias
-
-### 4. Machine Learning
-
-Foram utilizados inicialmente três modelos de regressão:
-
-- [x] Linear Regression
-- [x] Decision Tree Regressor
-- [x] Random Forest Regressor
-- [ ] XGBoost Regressor
-
-Os modelos são utilizados para prever a capacidade da bateria com base nas variáveis disponíveis no conjunto de dados.
-
-### 5. Validação dos modelos
-
-- [x] Separação dos dados para treinamento e avaliação
-- [x] GroupKFold Cross-Validation
-- [x] Avaliação utilizando RMSE
-- [x] Avaliação utilizando MAE
-- [x] Avaliação utilizando R²
-- [x] Comparação inicial dos modelos
-- [x] Ajuste de hiperparâmetros
-- [ ] Comparação final incluindo XGBoost
-
-O uso de `GroupKFold` foi adotado para evitar que dados da mesma bateria sejam distribuídos de maneira inadequada entre treinamento e validação.
-
----
-
-## Resultados iniciais
-
-Os primeiros testes foram realizados utilizando Linear Regression, Decision Tree Regressor e Random Forest Regressor.
-
-Os resultados iniciais mostraram desempenho semelhante entre Random Forest e Decision Tree, enquanto a Regressão Linear apresentou um comportamento diferente na previsão da capacidade.
-
-Os resultados serão revisados após a inclusão do XGBoost e da comparação final entre os modelos.
-
----
-
-## Análise de degradação
-
-Uma das próximas etapas é aprofundar a análise da degradação individual das baterias.
-
-A análise deverá comparar as baterias para identificar:
-
-- maior degradação;
-- menor degradação;
-- comportamento da capacidade ao longo dos ciclos;
-- diferenças entre as baterias;
-- possível relação entre condições de operação e degradação.
-
-Também será analisado o ponto de fim de vida útil das baterias, considerando o limite de capacidade definido para o estudo.
-
-- [ ] Identificar o ponto de fim de vida útil
-- [ ] Calcular a degradação individual das baterias
-- [ ] Comparar maior e menor degradação
-- [ ] Analisar diferenças entre baterias
-- [ ] Documentar os principais resultados
-
----
-
-## Dashboard
-
-Após a conclusão da etapa de Machine Learning, o projeto será transformado em uma aplicação interativa utilizando Dash e Plotly.
-
-O dashboard deverá permitir explorar os principais resultados da análise, incluindo:
-
-- capacidade ao longo dos ciclos;
-- curvas de degradação;
-- comparação entre baterias;
-- indicadores de degradação;
-- resultados dos modelos;
-- métricas de avaliação;
-- previsões de capacidade.
-
-### Etapas
-
-- [ ] Estudar Dash
-- [ ] Estudar Plotly
-- [ ] Estruturar a aplicação
-- [ ] Criar visualizações interativas
-- [ ] Integrar os resultados do Machine Learning
-- [ ] Finalizar o dashboard
-- [ ] Documentar a aplicação
-
----
-
-## Tecnologias utilizadas
-
-- **Python 3**
-- **Pandas** — manipulação e tratamento dos dados
-- **NumPy** — operações numéricas
-- **Matplotlib** — visualização exploratória
-- **Scikit-learn** — Machine Learning e avaliação dos modelos
-- **Jupyter Notebook** — desenvolvimento e documentação
-- **XGBoost** — próximo modelo a ser testado
-- **Dash** — aplicação interativa
-- **Plotly** — visualizações interativas
-
----
-
-## Próximas etapas
-
-A sequência planejada para conclusão do projeto é:
-
-Análise dos resultados atuais  
-↓  
-XGBoost  
-↓  
-Comparação dos modelos  
-↓  
-Avaliação final  
-↓  
-Análise aprofundada da degradação  
-↓  
-Identificação do fim de vida útil  
-↓  
-Documentação dos resultados  
-↓  
-Estudo de Dash e Plotly  
-↓  
-Dashboard interativo  
-↓  
-Documentação final
-
----
-
-## Fonte dos dados
-
-Dataset público disponibilizado pelo NASA Prognostics Center of Excellence:
-
-[NASA Battery Dataset — Prognostics Center of Excellence](https://www.nasa.gov/intelligent-systems-division/discovery-and-systems-health/pcoe/pcoe-data-set-repository/)
-
----
-
-## Autor
-
-**Enuk Nogueira**
-
-Estudante de Big Data e Inteligência Analítica pela PUCPR, com foco em Análise de Dados e Ciência de Dados.
-
-[![LinkedIn](https://img.shields.io/badge/linkedin-%230077B5.svg?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/enuknogueira/)
-
-[![GitHub](https://img.shields.io/badge/github-%23121011.svg?style=for-the-badge&logo=github&logoColor=white)](https://github.com/EnukNogueira)
+Enuk Nogueira · [LinkedIn](https://www.linkedin.com/in/enuknogueira/)
